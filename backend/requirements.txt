@@ -1,0 +1,2 @@
+Django>=5.2,<6.0
+# PostgreSQL ishlatsangiz, qo'shimcha o'rnating:  pip install "psycopg[binary]"
