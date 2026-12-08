@@ -135,13 +135,17 @@ $("#heroMatch").innerHTML=`<div class="row sp"><span class="chip">${ic("i-spark"
 <div class="row" style="margin-top:18px;gap:8px"><a class="btn p" style="flex:1" href="#master" data-m="${best.id}">${t("book")}</a><a class="btn o" href="#masters">${t("all")}</a></div>`;
 $("#cats").innerHTML=CAT.map(x=>`<a class="cat" href="#masters" data-c="${x[0]}"><span class="ic">${ic(x[1])}</span><span><h3>${x[2][L]}</h3><span class="sm mute">${CNT[x[0]]} ${t("masters").toLowerCase()}</span></span></a>`).join("");
 $("#steps").innerHTML=[1,2,3].map(i=>`<div class="card step"><div class="n">${i}</div><h3>${t("s"+i+"t")}</h3><p class="mute sm" style="margin-top:6px">${t("s"+i+"p")}</p></div>`).join("");
-$("#dist").innerHTML=DIST.map(d=>`<option ${d==DISTRICT?"selected":""}>${d}</option>`).join("")}
+$("#dist").innerHTML=DIST.map(d=>`<option ${d==DISTRICT?"selected":""}>${d}</option>`).join("");
+$("#heroReg").innerHTML=ONLINE&&!ME?`<button class="btn p" data-auth="register">${ic("i-user")}${t("register")}</button><button class="btn o" data-auth="login">${t("login")}</button>`:"";
+$$("[data-auth]").forEach(b=>b.onclick=()=>openAuth(b.dataset.auth))}
 
 /* --- masters --- */
 function masters(){
 $("#catF").innerHTML=`<option value="">${t("allc")}</option>`+CAT.map(x=>`<option value="${x[0]}" ${catF==x[0]?"selected":""}>${x[2][L]}</option>`).join("");
 $("#modes").innerHTML=Object.keys(W).map(k=>`<button data-mode="${k}" class="${k==mode?"on":""}">${t("m_"+k)}</button>`).join("");
-const list=M.filter(m=>!catF||m.c==catF).sort((a,b)=>score(b)-score(a));
+$("#distF").innerHTML=DIST.map(d=>`<option ${d==DISTRICT?"selected":""}>${d}</option>`).join("");
+$("#filt").innerHTML=[["free","fFree"],["top","fTop"],["new","newm"]].map(f=>`<button class="btn ${filt[f[0]]?"p":"o"} sm" data-f="${f[0]}">${t(f[1])}</button>`).join("");
+const list=M.filter(m=>(!catF||m.c==catF)&&(!filt.free||m.free)&&(!filt.top||m.r>=4.7)&&(!filt.new||m.nw)).sort((a,b)=>score(b)-score(a));
 $("#mCount").textContent=`${list.length} ${t("found")}`;
 $("#mlist").innerHTML=list.map((m,i)=>{const s=Math.round(score(m)*100);return`<div class="card mc">
 <div class="row">${av(m)}</div>
@@ -150,6 +154,10 @@ $("#mlist").innerHTML=list.map((m,i)=>{const s=Math.round(score(m)*100);return`<
 <div class="row sm" style="margin-top:8px;gap:10px"><span class="mute">${t("scoreL")}</span><div class="sb" style="flex:1;max-width:260px;margin:0"><i style="width:${s}%"></i></div><b style="color:var(--g)">${s}</b></div></div>
 <div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><b style="white-space:nowrap">${t("from")} ${m.p} 000 so'm</b><a class="btn o sm" href="#master" data-m="${m.id}">${t("profile")}</a><button class="btn p sm" data-book="${m.id}">${t("book")}</button></div></div>`}).join("")}
 $("#catF").onchange=e=>{catF=e.target.value;masters()};
+/* Qo'shimcha filtrlar: hozir bo'sh, yuqori reyting, yangi ustalar */
+const filt={free:false,top:false,new:false};
+$("#filt").onclick=e=>{const b=e.target.closest("[data-f]");if(b){filt[b.dataset.f]=!filt[b.dataset.f];masters()}};
+$("#distF").onchange=async e=>{DISTRICT=e.target.value;store("district",DISTRICT);if(ONLINE){try{await loadMasters()}catch(err){fail(err)}}masters()};
 $("#modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){mode=b.dataset.mode;masters()}};
 
 /* --- profile --- */
@@ -239,27 +247,28 @@ demoAcc:"Demo akkauntlar (parol: demo12345)",noAcc:"Akkauntingiz yo'qmi? Ro'yxat
 noOrder:"Hozircha faol buyurtma yo'q",liveNote:"Ma'lumotlar serverdan olinmoqda (Django API).",st_dispute:"Nizo",st_cancelled:"Bekor qilindi",
 a_accept:"Qabul qilish",a_decline:"Rad etish",a_on_the_way:"Yo'lga chiqdim",a_start:"Ishni boshlash",a_finish:"Ishni tugatdim",a_confirm:"Ishni tasdiqlash",a_dispute:"Nizo ochish",a_cancel:"Bekor qilish",a_resolve_confirm:"Nizo: tasdiqlash",a_resolve_cancel:"Nizo: bekor qilish",
 pending:"Profilingiz admin tasdiqlashini kutmoqda. Tasdiqlangach qidiruvda ko'rinasiz.",setFree:"Bo'sh deb belgilash",setBusy:"Band deb belgilash",busyNow:"Hozir band",complaints:"Ochiq shikoyatlar",djAdmin:"Django admin panel",
-hello:"Assalomu alaykum",mastersUsed:"Ustalar",client_:"Mijoz",rateOnly:"Baho ish tasdiqlangandan keyin qo'yiladi",disputeQ:"Muammoni qisqacha yozing",sosNo:"SOS yuborildi: usta",allOrders:"Barcha buyurtmalar",okSaved:"Saqlandi"},
+hello:"Assalomu alaykum",mastersUsed:"Ustalar",client_:"Mijoz",rateOnly:"Baho ish tasdiqlangandan keyin qo'yiladi",disputeQ:"Muammoni qisqacha yozing",sosNo:"SOS yuborildi: usta",allOrders:"Barcha buyurtmalar",okSaved:"Saqlandi",fFree:"Hozir bo'sh",fTop:"Reyting 4.7+",serverNote:"Ma'lumotlar serverdan olinmoqda (Django API).",demoModeNote:"Demo rejim: ma'lumotlar faqat shu brauzerda saqlanadi. To'liq ishlashi uchun Django backend ishga tushiriladi.",resetDemo:"Demo ma'lumotlarni tozalash"},
 en:{login:"Log in",logout:"Log out",register:"Sign up",username:"Username",password:"Password",nameL:"Name",phoneL:"Phone",districtL:"District",iam:"I am",asClient:"a client",asMaster:"a master",categoryL:"Service",expL:"Experience (years)",
 demoAcc:"Demo accounts (password: demo12345)",noAcc:"No account? Sign up",haveAcc:"Have an account? Log in",needLogin:"Log in to see this section",needRole:"This section is for another role. Log in with a matching account",
 noOrder:"No active orders yet",liveNote:"Data comes from the server (Django API).",st_dispute:"Dispute",st_cancelled:"Cancelled",
 a_accept:"Accept",a_decline:"Decline",a_on_the_way:"On my way",a_start:"Start work",a_finish:"Work finished",a_confirm:"Confirm work",a_dispute:"Open dispute",a_cancel:"Cancel",a_resolve_confirm:"Dispute: confirm",a_resolve_cancel:"Dispute: cancel",
 pending:"Your profile is waiting for admin approval. You will appear in search after approval.",setFree:"Mark as free",setBusy:"Mark as busy",busyNow:"Busy now",complaints:"Open complaints",djAdmin:"Django admin panel",
-hello:"Hello",mastersUsed:"Masters",client_:"Client",rateOnly:"You can rate after the work is confirmed",disputeQ:"Briefly describe the problem",sosNo:"SOS sent: master",allOrders:"All orders",okSaved:"Saved"},
+hello:"Hello",mastersUsed:"Masters",client_:"Client",rateOnly:"You can rate after the work is confirmed",disputeQ:"Briefly describe the problem",sosNo:"SOS sent: master",allOrders:"All orders",okSaved:"Saved",fFree:"Free now",fTop:"Rating 4.7+",serverNote:"Data comes from the server (Django API).",demoModeNote:"Demo mode: data is stored only in this browser. The full version runs on the Django backend.",resetDemo:"Reset demo data"},
 ru:{login:"Войти",logout:"Выйти",register:"Регистрация",username:"Логин",password:"Пароль",nameL:"Имя",phoneL:"Телефон",districtL:"Район",iam:"Я",asClient:"клиент",asMaster:"мастер",categoryL:"Услуга",expL:"Опыт (лет)",
 demoAcc:"Демо-аккаунты (пароль: demo12345)",noAcc:"Нет аккаунта? Регистрация",haveAcc:"Есть аккаунт? Войти",needLogin:"Войдите, чтобы открыть этот раздел",needRole:"Этот раздел для другой роли. Войдите с подходящим аккаунтом",
 noOrder:"Активных заказов пока нет",liveNote:"Данные загружаются с сервера (Django API).",st_dispute:"Спор",st_cancelled:"Отменён",
 a_accept:"Принять",a_decline:"Отклонить",a_on_the_way:"Выехал",a_start:"Начать работу",a_finish:"Работа завершена",a_confirm:"Подтвердить работу",a_dispute:"Открыть спор",a_cancel:"Отменить",a_resolve_confirm:"Спор: подтвердить",a_resolve_cancel:"Спор: отменить",
 pending:"Профиль ждёт проверки администратором. После проверки вы появитесь в поиске.",setFree:"Отметить свободным",setBusy:"Отметить занятым",busyNow:"Сейчас занят",complaints:"Открытые жалобы",djAdmin:"Django админ-панель",
-hello:"Здравствуйте",mastersUsed:"Мастера",client_:"Клиент",rateOnly:"Оценку можно поставить после подтверждения работы",disputeQ:"Кратко опишите проблему",sosNo:"SOS отправлен: мастер",allOrders:"Все заказы",okSaved:"Сохранено"}};
+hello:"Здравствуйте",mastersUsed:"Мастера",client_:"Клиент",rateOnly:"Оценку можно поставить после подтверждения работы",disputeQ:"Кратко опишите проблему",sosNo:"SOS отправлен: мастер",allOrders:"Все заказы",okSaved:"Сохранено",fFree:"Свободен сейчас",fTop:"Рейтинг 4.7+",serverNote:"Данные загружаются с сервера (Django API).",demoModeNote:"Демо-режим: данные хранятся только в этом браузере. Полная версия работает на Django backend.",resetDemo:"Сбросить демо-данные"}};
 for(const l in T2)Object.assign(T[l],T2[l]);
 
-let ONLINE=false,ME=null,DISTRICT=load("district")||"Chilonzor",curOrder=null,myOrders=[],myStats=null,adminData=null,authMode="login";
+let ONLINE=false,MODE="",ME=null,DISTRICT=load("district")||"Chilonzor",curOrder=null,myOrders=[],myStats=null,adminData=null,authMode="login";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cookie=n=>(document.cookie.match("(^|; )"+n+"=([^;]*)")||[])[2]||"";
 
 /* Serverga so'rov: body berilsa POST, aks holda GET */
 async function api(path,body){
+ if(MODE=="demo"){try{return DemoServer.handle(path,body)}catch(e){throw new Error(e.message)}}
  const r=await fetch("/api/"+path,{method:body?"POST":"GET",credentials:"same-origin",
   headers:body?{"Content-Type":"application/json","X-CSRFToken":decodeURIComponent(cookie("csrftoken"))}:{},
   body:body?JSON.stringify(body):undefined});
@@ -276,16 +285,20 @@ async function loadMasterDetail(m){try{const d=await api(`masters/${m.id}/?distr
 async function loadOrders(){if(!ME){myOrders=[];myStats=null;return}const d=await api("orders/");myOrders=d.orders;myStats=d.stats}
 
 /* Sayt ochilganda: server bormi? Bo'lsa — onlayn rejim */
+/* Avval Django serverini sinaymiz; topilmasa (GitHub Pages, fayl) — brauzer ichidagi demo server (js/demo-server.js) */
 async function start(){
- if(location.protocol.startsWith("http")){
+ MODE="";
+ if(location.protocol.startsWith("http")){try{await api("me/");MODE="server"}catch(e){}}
+ if(!MODE&&window.DemoServer)MODE="demo";
+ if(MODE){
   try{
    const [me,cats]=await Promise.all([api("me/"),api("categories/")]);
    ONLINE=true;ME=me.user;DIST=cats.districts;
    CNT={};cats.categories.forEach(c=>CNT[c.slug]=c.count);
-   for(const l in T)T[l].demoNote=T[l].liveNote;
+   for(const l in T)T[l].demoNote=T[l].liveNote=T[l][MODE=="demo"?"demoModeNote":"serverNote"];
    if(!DIST.includes(DISTRICT))DISTRICT=DIST[0];
    await loadMasters();await loadOrders();
-  }catch(e){ONLINE=false}
+  }catch(e){ONLINE=false;MODE=""}
  }
  render()}
 
@@ -294,13 +307,13 @@ function authBtn(){const b=$("#authB");if(!ONLINE){b.hidden=true;return}b.hidden
  b.innerHTML=ME?`${ic("i-user")}<span class="dsk">${esc(ME.name)}</span>`:`${ic("i-user")}${t("login")}`;
  b.onclick=()=>ME?openAccount():openAuth()}
 function needRole(role){if(!ME){openAuth();return false}if(ME.role!=role){toast(t("needRole"));return false}return true}
-function openAuth(mode){authMode=mode||authMode;const reg=authMode=="register";
+function openAuth(mode="login"){authMode=mode;const reg=authMode=="register";
  $("#md").innerHTML=`<div class="row sp"><h2>${t(reg?"register":"login")}</h2><button class="ib" data-close aria-label="${t("close")}">${ic("i-x")}</button></div>
  <form id="authF" class="grid" style="gap:10px">
  ${reg?`<span class="sm mute">${t("iam")}</span><div class="seg" id="roleSeg"><button type="button" class="on" data-role="client" style="flex:1">${t("asClient")}</button><button type="button" data-role="master" style="flex:1">${t("asMaster")}</button></div>
  <input class="f" name="name" placeholder="${t("nameL")}"><input class="f" name="phone" placeholder="${t("phoneL")}: +998 90 123 45 67">
  <select class="f" name="district">${DIST.map(d=>`<option ${d==DISTRICT?"selected":""}>${d}</option>`).join("")}</select>
- <div id="mFields" hidden class="grid" style="gap:10px"><select class="f" name="category">${CAT.map(c=>`<option value="${c[0]}">${c[2][L]}</option>`).join("")}</select><input class="f" name="experience_years" type="number" min="0" max="60" placeholder="${t("expL")}"></div>`:""}
+ <div id="mFields" class="grid" style="gap:10px;display:none"><select class="f" name="category">${CAT.map(c=>`<option value="${c[0]}">${c[2][L]}</option>`).join("")}</select><input class="f" name="experience_years" type="number" min="0" max="60" placeholder="${t("expL")}"></div>`:""}
  <input class="f" name="username" placeholder="${t("username")}" autocomplete="username" required>
  <input class="f" name="password" type="password" placeholder="${t("password")}" autocomplete="${reg?"new-password":"current-password"}" required>
  <button class="btn p">${t(reg?"register":"login")}</button></form>
@@ -308,7 +321,7 @@ function openAuth(mode){authMode=mode||authMode;const reg=authMode=="register";
  <a href="#" class="sm" id="authSw">${t(reg?"haveAcc":"noAcc")}</a>`;
  $("#ov").classList.add("open");
  let role="client";
- $$("[data-role]").forEach(b=>b.onclick=()=>{role=b.dataset.role;$$("[data-role]").forEach(x=>x.classList.toggle("on",x==b));$("#mFields").hidden=role!="master"});
+ $$("[data-role]").forEach(b=>b.onclick=()=>{role=b.dataset.role;$$("[data-role]").forEach(x=>x.classList.toggle("on",x==b));$("#mFields").style.display=role=="master"?"grid":"none"});
  $("#authSw").onclick=e=>{e.preventDefault();openAuth(reg?"login":"register")};
  $$("[data-demo]").forEach(b=>b.onclick=()=>doLogin({username:b.dataset.demo,password:"demo12345"}));
  $("#authF").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
@@ -320,8 +333,9 @@ function openAccount(){
  $("#md").innerHTML=`<div class="row sp"><h2>${esc(ME.name)}</h2><button class="ib" data-close aria-label="${t("close")}">${ic("i-x")}</button></div>
  <p class="mute">@${esc(ME.username)} · ${t(ME.role=="master"?"usta":ME.role)}</p>
  ${ME.role=="admin"?`<a class="btn o" href="/admin/">${ic("i-shield")}${t("djAdmin")}</a>`:""}
- <button class="btn r" id="logoutB">${t("logout")}</button>`;
+ ${MODE=="demo"?`<button class="btn o" id="resetB">${t("resetDemo")}</button>`:""}<button class="btn r" id="logoutB">${t("logout")}</button>`;
  $("#ov").classList.add("open");
+ if($("#resetB"))$("#resetB").onclick=()=>{DemoServer.reset();location.hash="home";start()};
  $("#logoutB").onclick=async()=>{try{await api("auth/logout/",{})}catch(e){}ME=null;myOrders=[];curOrder=null;closeM();location.hash="home";route()}}
 
 /* --- Qidiruv, tuman, buyurtma, SOS --- */

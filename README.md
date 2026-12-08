@@ -30,6 +30,7 @@ UstaTop — mijozlarni ishonchli ta'mirlash ustalari bilan bog'laydigan aqlli ma
 index.html                — sayt sahifasi
 css/style.css             — uslublar
 js/app.js                 — interfeys, tarjimalar, API bilan ishlash
+js/demo-server.js         — backendsiz demo rejim (brauzer ichidagi API nusxasi)
 backend/
   manage.py
   config/                 — sozlamalar, URL'lar, API yordamchilari
@@ -82,8 +83,13 @@ python manage.py migrate && python manage.py seed_demo
 ```
 `POSTGRES_DB` berilmasa, SQLite (`backend/db.sqlite3`) ishlatiladi.
 
-### Backendsiz (faqat dizayn)
-`index.html` faylini to'g'ridan-to'g'ri ochsangiz yoki GitHub Pages'da, sayt namuna ma'lumotlar bilan demo rejimida ishlaydi.
+### Backendsiz: demo rejim (GitHub Pages)
+Sayt GitHub Pages'da yoki `index.html` to'g'ridan-to'g'ri ochilganda Django server bo'lmaydi. Shunda `js/demo-server.js` ishga tushadi: u Django API'ning brauzer ichidagi nusxasi.
+- Ro'yxatdan o'tish va kirish (mijoz yoki usta), demo akkauntlar `mijoz`, `usta`, `admin` (parol `demo12345`)
+- Buyurtma berish, holatlar, telefonni qabul qilingandan keyin ochish, baho, SOS, admin tasdiqlashi: hammasi backenddagi qoidalar bilan bir xil
+- Ma'lumotlar faqat shu brauzerning xotirasida (localStorage) saqlanadi va boshqa qurilmada ko'rinmaydi. Akkaunt oynasidagi "Demo ma'lumotlarni tozalash" tugmasi boshlang'ich holatga qaytaradi
+
+Bu faqat namoyish uchun. Haqiqiy foydalanuvchilar uchun Django backend hostingga (masalan, Render yoki PythonAnywhere) joylanadi.
 
 ## Asosiy qoidalar (backendda)
 - **SmartMatch:** `Ball = 0.35R + 0.25Y + 0.20B + 0.10T + 0.10V`, har bir mezon 0–1 oralig'ida, `Y = 1 − km/10`. Rejimlar: Muvozanatli, Eng tez, Arzon (narx og'irligi 0.40), Eng yaxshi. Kod: `backend/catalog/smartmatch.py`.
